@@ -60,7 +60,7 @@ namespace RagProject.Infrastructure.Persistence
                 entity.HasOne(d => d.Document)
                     .WithMany(d => d.Chunks)
                     .HasForeignKey(d => d.DocumentId)
-                    .OnDelete(DeleteBehavior.Cascade); ;
+                    .OnDelete(DeleteBehavior.Cascade);
 
                 entity.HasIndex(c => new { c.DocumentId, c.ChunkIndex })
                     .IsUnique();

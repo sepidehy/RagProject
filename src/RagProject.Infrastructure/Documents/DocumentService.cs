@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using RagProject.Application.Common;
 using RagProject.Application.Documents;
+using RagProject.Application.TextProcessing.Interfaces;
 using RagProject.Domain;
 using RagProject.Infrastructure.Persistence;
 using System;
@@ -12,10 +13,36 @@ namespace RagProject.Infrastructure.Documents
     public class DocumentService : IDocumentService
     {
         private readonly AppDbContext _dbContext;
+        private readonly IDocumentChunker _documentChunker;
 
-        public DocumentService(AppDbContext dbContext)
+        public DocumentService(AppDbContext dbContext, IDocumentChunker documentChunker)
         {
             _dbContext = dbContext;
+            _documentChunker = documentChunker;
+
+        }
+
+        public async Task<Document> CreateAsync(string title, string content)
+        {
+            var document = new Document
+            {
+                Title = title,
+                Content = content
+            };
+            var chunks = _documentChunker.Chunk(content);
+            for(int i = 0; i < chunks.Count; i++)
+            {
+                document.Chunks.Add(new DocumentChunk
+                { Content = chunks[i],
+                ChunkIndex = i,
+                Document = document});
+            }
+
+            _dbContext.Documents.Add(document);
+
+            await _dbContext.SaveChangesAsync();
+
+            return document;
         }
 
         public async Task<List<Document>> GetAllAsync()

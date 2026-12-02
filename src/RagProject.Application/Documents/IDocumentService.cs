@@ -11,5 +11,7 @@ namespace RagProject.Application.Documents
         Task<List<Document>> GetAllAsync();
 
         Task<PagedResult<Document>> SearchAsync(string query, int page = 1, int pageSize = 10);
+
+        Task<Document> CreateAsync(string title, string content);
     }
 }
